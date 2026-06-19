@@ -511,6 +511,392 @@ Files:
 
 ---
 
+---
+
+# File Uploads
+
+## Form Encoding (enctype)
+
+When a form contains file uploads, the browser must send the data using a special encoding format.
+
+```html
+<form method="post" enctype="multipart/form-data"></form>
+```
+
+Purpose:
+
+- Allows files to be uploaded.
+- Sends both form fields and file data to the server.
+- Required whenever the form contains:
+
+```html
+<input type="file" name="logo" />
+```
+
+Without:
+
+```html
+enctype="multipart/form-data"
+```
+
+PHP will receive:
+
+```php
+$_POST
+```
+
+but:
+
+```php
+$_FILES
+```
+
+will be empty.
+
+Example:
+
+```php
+array(0) {
+}
+```
+
+---
+
+## Why is it Needed?
+
+Normal forms use:
+
+```text
+application/x-www-form-urlencoded
+```
+
+This works for text data such as:
+
+```text
+title = Archer
+description = Archer with an arrow
+```
+
+However, a file contains binary data (images, PDFs, documents, etc.) and cannot be sent as normal text.
+
+Using:
+
+```html
+enctype="multipart/form-data"
+```
+
+tells the browser:
+
+> "Send each form field as a separate part of the request, including the file contents."
+
+---
+
+## Access Uploaded Files
+
+HTML:
+
+```html
+<input type="file" name="logo" />
+```
+
+PHP:
+
+```php
+$_FILES['logo']
+```
+
+Example:
+
+```php
+echo '<pre>';
+var_dump($_FILES);
+echo '</pre>';
+```
+
+Output:
+
+```php
+array(1) {
+  ["logo"]=>
+  array(6) {
+    ["name"]=> string(10) "logo.jpg"
+    ["type"]=> string(10) "image/jpeg"
+    ["tmp_name"]=> string(14) "/tmp/php123"
+    ["error"]=> int(0)
+    ["size"]=> int(45231)
+  }
+}
+```
+
+---
+
+## Useful File Properties
+
+```php
+$file = $_FILES['logo'];
+```
+
+Filename:
+
+```php
+$file['name']
+```
+
+Temporary location:
+
+```php
+$file['tmp_name']
+```
+
+File size (bytes):
+
+```php
+$file['size']
+```
+
+Error code:
+
+```php
+$file['error']
+```
+
+MIME type:
+
+```php
+$file['type']
+```
+
+---
+
+## Easy Rule
+
+Text only form → method="post"
+File upload form → method="post" + enctype="multipart/form-data"
+
+If your form contains:
+
+```html
+<input type="file" />
+```
+
+your form almost always needs:
+
+```html
+<form method="post" enctype="multipart/form-data"></form>
+```
+
+Otherwise:
+
+```php
+$_FILES
+```
+
+will be empty.
+
+---
+
+---
+
+# PHP Sessions
+
+Sessions allow developers to store user-specific data on the server that persists between HTTP requests.
+
+Common uses:
+
+- Login systems
+- Shopping carts
+- User preferences
+- Flash messages
+- Multi-step forms
+
+---
+
+## Why Sessions Exist
+
+HTTP is stateless.
+
+This means that every time a page loads:
+
+```text
+Page 1 Request
+↓
+Server responds
+↓
+Connection ends
+
+Page 2 Request
+↓
+Server responds
+↓
+Connection ends
+```
+
+The server does not automatically remember who you are.
+
+Sessions allow PHP to remember data between requests.
+
+---
+
+## Start a Session
+
+Before using sessions, you must call:
+
+```php
+session_start();
+```
+
+Usually at the top of the file:
+
+```php
+<?php
+
+session_start();
+```
+
+Important:
+
+- Must be called before any HTML output.
+- Usually the first line in the file.
+
+---
+
+## Store Data in a Session
+
+```php
+$_SESSION['username'] = 'Paola';
+```
+
+Store multiple values:
+
+```php
+$_SESSION['username'] = 'Paola';
+$_SESSION['role'] = 'admin';
+$_SESSION['logged_in'] = true;
+```
+
+---
+
+## Retrieve Session Data
+
+```php
+echo $_SESSION['username'];
+```
+
+Example:
+
+```php
+if (isset($_SESSION['username'])) {
+    echo 'Welcome ' . $_SESSION['username'];
+}
+```
+
+---
+
+## Remove a Session Variable
+
+```php
+unset($_SESSION['username']);
+```
+
+Removes only that variable.
+
+---
+
+## Destroy the Entire Session
+
+```php
+session_destroy();
+```
+
+Commonly used when logging out.
+
+Example:
+
+```php
+session_start();
+
+session_destroy();
+```
+
+---
+
+## Check if a Session Exists
+
+```php
+if (isset($_SESSION['username'])) {
+    echo 'User logged in';
+}
+```
+
+---
+
+## Session Superglobal
+
+Sessions use the:
+
+```php
+$_SESSION
+```
+
+superglobal.
+
+Similar to:
+
+```php
+$_GET
+$_POST
+$_FILES
+$_SERVER
+```
+
+but specifically for storing data between page requests.
+
+---
+
+## Example Login
+
+Login page:
+
+```php
+session_start();
+
+$_SESSION['username'] = 'Paola';
+```
+
+Dashboard page:
+
+```php
+session_start();
+
+echo $_SESSION['username'];
+```
+
+Output:
+
+```text
+Paola
+```
+
+The value is remembered even after navigating to another page.
+
+---
+
+## Easy Rule
+
+Always remember:
+
+```php
+session_start();
+```
+
+before:
+
+```php
+$_SESSION
+```
+
+## Otherwise PHP cannot access the session data.
+
 # Documentation
 
 PHP Official Documentation:
