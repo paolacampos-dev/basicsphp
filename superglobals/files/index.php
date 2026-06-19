@@ -1,28 +1,43 @@
-<!-- $_FILES - uploading files -->
+<!--$_FILES - uploading files -->
 
 <?php
+$title = '';
+$description = '';
 $submitted = false;
+$messages = [];
+
 
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
-
     $title = htmlspecialchars($_POST['title'] ?? '');
     $description = htmlspecialchars($_POST['description'] ?? '');
 
-    /* choosing a file from the form: gives all files as an array
+    if (empty($title)) {
+        $messages[] = ['text' => 'Title is required', 'color' => 'text-red-500'];
+        $submited = false;
+    }
+
+    if (empty($description)) {
+        $messages[] = ['text' => 'Description is required', 'color' => 'text-red-500'];
+        $submited = false;
+    }
+
+    /* choosing a file from the form: gives all files as an  array
     echo '<pre>';
     var_dump($_FILES);
-    echo '<pre>'; */
+    echo '</pre>';
 
-    /*if i just want one file from the array:
+    if i just want one file from the array:
     echo '<pre>';
-    echo $_FILES[''][''];
+    echo $_FILES['nameOfTheFile(in this case 'logo')']['field that I want from the array'];
     echo '<pre>'; */
 
+    // set a variable for this file called logo
     $file = $_FILES['logo'];
+    // then now we will be able to access whatever file whe want from this file as => $file['name of the field we want'];
     if ($file['error'] === UPLOAD_ERR_OK) {
-        // echo 'success';
-        //Specify where to upload:
+        //echo 'success';
+        //Specify where to upload(location) =>will be inside of the folder we are working now (supergloblas/files/'uploads/'):
         $uploadDir = 'uploads/';
 
         // Check and create a dir folder if does not exist:
@@ -32,9 +47,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
 
         // Create file name:
         $fileName = uniqid() . '-' . $file['name'];
-    }
 
-    $submitted = true;
+        // If we want to run more checks as file type:
+        $allowedExtensions = ['jpg', 'jepg', 'png'];
+        $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+
+        // Make sure extension is on array:
+        if (in_array($fileExtension, $allowedExtensions)) {
+
+            // upload file will move the file wherever we want(tempName, location . nameOfTheFile)
+            if (move_uploaded_file($file['tmp_name'], $uploadDir . $fileName)) {
+                // instead of: echo 'File Uploaded!';
+                $messages[] = ['text' => 'File uploaded successfully', 'color' => 'text-green-500'];
+                $submitted = true;
+            } else {
+                // instead of: echo 'File Upload Error: ' . $file['error '];
+                $messages[] = ['text' => 'File Upload Error', 'color' => 'text-red-500'];
+            }
+        } else {
+            // instead of: echo 'Invalid File Type';
+            $messages[] = ['text' => 'File must be an image', 'color' => 'text-red-500'];
+        }
+    }
 }
 ?>
 
@@ -56,9 +90,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
             <h1 class="text-2xl font-semibold mb-6">
                 Create Job Listing
             </h1>
+            <?php foreach ($messages as $message) : ?>
+                <p class="<?= $message['color'] ?> mb-1">
+                    <?= $message['text'] ?>
+                </p>
+            <?php endforeach; ?>
 
             <!-- by default: method = "get" -->
-            <form method="post"> <!-- if action="to whatever file even external one as .php". if action is not added then it will be submitted to the page page is on -->
+            <!-- enctype ued for files -->
+            <form method="post" enctype="multipart/form-data"> <!-- if action="to whatever file even external one as .php". if action is not added then it will be submitted to the page page is on -->
                 <div class="mb-4">
                     <label for="title"
                         class="block text-gray-700 font-medium">
@@ -86,13 +126,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
                         class="w-full px-4 py-2 border rounded focus:ring"></textarea>
                 </div>
 
+                <!-- File input: -->
                 <div class="mb-4">
                     <label
                         for="resume"
                         class="block text-gray-700 font-medium">
                         Logo
                     </label>
-
                     <input
                         type="file"
                         id="logo"
@@ -107,8 +147,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
                         class="bg-blue-500 text-white px-4 py-2 rounded">
                         Create Listing
                     </button>
-
-                    <a href="index.php"
+                    <a href="#"
                         class="text-blue-500 hover:underline">
                         Back to Listings
                     </a>
@@ -119,21 +158,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
                 <!--  Display submitted data -->
                 <div class="mt-6 p-4 border rounded bg-gray-200">
                     <h2 class="text-lg font-semibold">Submitted Job Listing:</h2>
-                    <p>
-                        <strong>Title:</strong>
-                        <?= $title ?>
-                    </p>
-                    <p>
-                        <strong>Description:</strong>
-                        <?= $description ?>
-                    </p>
+                    <p><strong>Title:</strong><?= $title ?></p>
+                    <p><strong>Description:</strong><?= $description ?></p>
                 </div>
             <?php endif; ?>
-
-
         </div>
     </div>
-
 </body>
 
 </html>
