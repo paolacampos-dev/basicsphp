@@ -897,6 +897,178 @@ $_SESSION
 
 ## Otherwise PHP cannot access the session data.
 
+---
+
+---
+
+# Environment Variables (.env)
+
+## Why use a `.env` file?
+
+A `.env` file stores sensitive information outside your PHP code.
+
+Instead of writing:
+
+```php
+$username = 'Ana';
+$password = 'mypassword';
+```
+
+write:
+
+```php
+$username = $_ENV['DB_USER'];
+$password = $_ENV['DB_PASS'];
+```
+
+This keeps passwords secure and allows different settings for development and production.
+
+---
+
+## 1. Install Dotenv (only once per project)
+
+Run in the project root:
+
+```bash
+composer require vlucas/phpdotenv
+```
+
+Composer creates:
+
+```text
+vendor/
+composer.json
+composer.lock
+```
+
+---
+
+## 2. Create the `.env` file
+
+Example:
+
+```env
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=blog
+DB_USER=Ana
+DB_PASS=your_password
+```
+
+Place the `.env` file in the project root.
+
+Example:
+
+```text
+basicsphp/
+│
+├── .env
+├── vendor/
+├── composer.json
+├── composer.lock
+│
+└── pdo/
+    └── index.php
+```
+
+---
+
+## 3. Load Composer
+
+```php
+require dirname(__DIR__) . '/vendor/autoload.php';
+```
+
+This loads all Composer packages.
+
+---
+
+## 4. Load the `.env` file
+
+```php
+$dotenv = Dotenv\Dotenv::createImmutable(dirname(__DIR__));
+$dotenv->load();
+```
+
+`dirname(__DIR__)` means:
+
+**Go up one folder from the current PHP file.**
+
+Example:
+
+```text
+Current file:
+
+basicsphp/pdo/index.php
+
+dirname(__DIR__)
+
+↓
+
+basicsphp/
+```
+
+---
+
+## 5. Read the variables
+
+```php
+$host = $_ENV['DB_HOST'];
+$port = $_ENV['DB_PORT'];
+$dbname = $_ENV['DB_NAME'];
+$username = $_ENV['DB_USER'];
+$password = $_ENV['DB_PASS'];
+```
+
+---
+
+## 6. Create the PDO connection
+
+```php
+$dsn = "mysql:host=$host;port=$port;dbname=$dbname;charset=utf8";
+
+$pdo = new PDO($dsn, $username, $password);
+
+$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+```
+
+---
+
+## Flow
+
+```text
+.env
+    │
+    ▼
+Composer (phpdotenv)
+    │
+    ▼
+vendor/autoload.php
+    │
+    ▼
+Dotenv loads .env
+    │
+    ▼
+$_ENV[]
+    │
+    ▼
+PDO connects to MySQL
+```
+
+---
+
+## Things to remember
+
+- PHP **cannot read `.env` files by itself**.
+- Composer installs **phpdotenv**.
+- Composer creates the **vendor** folder.
+- **autoload.php** loads all Composer packages.
+- **Dotenv** reads the `.env` file.
+- `$_ENV[]` contains the environment variables.
+- PDO uses those variables to connect to the database.
+
+---
+
 # Documentation
 
 PHP Official Documentation:
