@@ -3,7 +3,7 @@ Udemy
 
 ---
 
-Run the terminal: php -S localhost:8000
+Run the terminal: php -S localhost:3000
 then save and refresh the browser
 
 ---
@@ -1074,3 +1074,10 @@ PDO connects to MySQL
 PHP Official Documentation:
 
 https://www.php.net/manual/en/
+
+---
+
+project:
+https://github.com/bradtraversy/workopia-php
+
+---
