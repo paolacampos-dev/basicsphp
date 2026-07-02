@@ -695,6 +695,72 @@ will be empty.
 
 ---
 
+## Including Files in PHP
+
+PHP provides four ways to include files in your project:
+
+### `include`
+
+Includes a file in the current script.
+
+- If the file cannot be found, PHP **throws a warning** and **continues executing** the rest of the script.
+- Use this when the file is optional.
+
+```php
+include 'header.php';
+```
+
+---
+
+### `require`
+
+Includes a file in the current script.
+
+- If the file cannot be found, PHP **throws a fatal error** and **stops execution**.
+- Use this when the file is essential for your application.
+
+```php
+require 'config.php';
+```
+
+---
+
+### `include_once`
+
+Works the same as `include`, but only includes the file **once**.
+
+- Prevents the same file from being included multiple times.
+- If the file is missing, PHP throws a warning and continues executing.
+
+```php
+include_once 'functions.php';
+```
+
+---
+
+### `require_once`
+
+Works the same as `require`, but only includes the file **once**.
+
+- Prevents duplicate inclusions.
+- If the file is missing, PHP throws a fatal error and stops execution.
+- This is the most commonly used option for configuration files, helper functions, and autoloaders.
+
+```php
+require_once 'config.php';
+```
+
+---
+
+## Summary
+
+| Statement      | Missing File              | Duplicate Includes  |
+| -------------- | ------------------------- | ------------------- |
+| `include`      | Warning, script continues | Included every time |
+| `require`      | Fatal error, script stops | Included every time |
+| `include_once` | Warning, script continues | Included only once  |
+| `require_once` | Fatal error, script stops | Included only once  |
+
 ---
 
 # PHP Sessions
